@@ -1,0 +1,21 @@
+<mat-toolbar class="app-toolbar">
+  <span class="app-brand">Prez</span>
+  <nav class="app-nav" aria-label="Main navigation">
+    <a class="app-nav-link" routerLink="/library">Library</a>
+    <a class="app-nav-link" routerLink="/history">History</a>
+  </nav>
+  <span class="app-spacer"></span>
+  <button
+    matButton
+    type="button"
+    class="app-theme-toggle"
+    [attr.aria-pressed]="theme.isDark()"
+    (click)="theme.toggle()"
+  >
+    {{ theme.isDark() ? 'Light theme' : 'Dark theme' }}
+  </button>
+</mat-toolbar>
+
+<main class="app-content">
+  <router-outlet />
+</main>
