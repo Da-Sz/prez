@@ -495,7 +495,9 @@ docker compose down       # keeps the volume; never use -v unless you want data 
 ```
 Open `http://localhost:8080`.
 
-**Prerequisite: base images.** The Compose stack pins base-image tags (§3, §13.5), so the **first `docker compose up --build` needs internet** to pull them; subsequent runs use Docker's local image cache. To run on a machine with no internet, provision the pinned images once on a connected machine and load them (`docker pull` → `docker save -o prez-images.tar` → transfer → `docker load -i prez-images.tar`) before the first build. Offline operation was never a v1 requirement — this is an optional deployment recipe, not a guarantee.
+**Prerequisite: image provisioning.** Every base-image tag is pinned (§3, §13.5). The **first `docker compose up --build` needs internet**: Compose pulls the base images and the builds run `npm ci`, Maven and `apt-get`, which fetch dependencies the base images do not contain. Later runs use Docker's local cache.
+
+For a machine with no internet, build the stack on a connected machine and export the resulting images together with PostgreSQL (`docker save -o prez-images.tar prez-frontend prez-backend postgres:18.7-alpine`, using the Compose project name `prez`), transfer the archive, load it (`docker load -i prez-images.tar`) and start the stack **without rebuilding** (`docker compose up -d`, no `--build`). This supports offline *startup* only; it does not promise offline *builds*. Offline operation was never a v1 requirement (G1) — this is an optional deployment recipe, not a guarantee.
 
 ### 13.5 Good practices (CodeRabbit will check these)
 Multi-stage builds · `.dockerignore` for both images · non-root runtime users · healthchecks + `depends_on` · pinned base-image tags · named volume with no host-path coupling · env-only config · no secrets in layers or logs · `.editorconfig` shared between front and back.
