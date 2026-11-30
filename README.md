@@ -26,10 +26,14 @@ one.
 
 ## Run it with one command
 
-Prez runs entirely on the presenter's own machine — a local PostgreSQL
-container, **no internet needed** in v1. You only need
+Prez runs on the presenter's own machine — a local PostgreSQL container, with
+no CDN, external fonts or cloud services at runtime. You only need
 [Docker](https://docs.docker.com/get-docker/) with the Compose plugin; no local
 Java, Node, Maven or npm install is required.
+
+The **first `docker compose up --build` needs internet** to pull the pinned
+base images; later runs use Docker's local cache. For a machine with no
+internet, see the base-image provisioning note in [PLAN.md §13.4](PLAN.md).
 
 ```bash
 cp .env.example .env         # then set APP_BASE_URL and the passwords

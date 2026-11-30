@@ -15,7 +15,7 @@
 | **Runs on** | The presenter's computer, **local by default**; a domain / cloud deployment comes later. |
 | **Run it with** | **`docker compose up`** — one command, no local Java/Node install needed. |
 | **Frontend** | Angular 22 + TypeScript, **Angular Material**, with a **dark / light theme switch**. |
-| **Backend** | Java 25 + latest stable Spring Boot / Spring Framework, with a **PostgreSQL container** (local, no internet). |
+| **Backend** | Java 25 + latest stable Spring Boot / Spring Framework, with a **PostgreSQL container** running locally. |
 | **Accounts** | **Real presenter auth** (email/username + password). Audience has **no account**, just a **required nickname** at join. |
 | **Editor** | **Blank canvas only** in v1. Essential, **highly modular** toolkit: text, shapes, images, plus a poll tool. |
 | **Animation** | **Only the live result updates on the poll component animate.** No slide transitions, no element animations. |
@@ -47,7 +47,7 @@ A lightweight, browser-based presentation tool with **live audience interaction 
 
 ### Goals
 - Zero install for the audience (mobile web via QR).
-- **One command to run** (`docker compose up`), no local toolchain required, **no internet needed** in v1.
+- **One command to run** (`docker compose up`), no local Java/Node toolchain required. The **first build needs internet** to pull the pinned base images; later runs use Docker's local image cache (§13.4).
 - Sub-second perceived latency between a tap and a bar moving on the big screen.
 - The presenter stays in control: open / close voting, reveal results, reset, advance.
 - **Extensibility:** new tools and new visualizations can be added cheaply, without touching core code.
@@ -156,7 +156,7 @@ Phone (audience)        Backend (Spring)            Presenter (Angular)
 - **Presenter → server → audience.** Never audience → audience.
 - **Reconnection.** Each participant gets an ID kept in `sessionStorage`; on reconnect they re-attach and receive a full `session:state` snapshot. Votes are idempotent by `(interactionId, participantId)`.
 - **QR payload.** `APP_BASE_URL + /join/<code>` — `APP_BASE_URL` is an env var, so pointing it at a LAN IP or later a domain is a config change, not a code change.
-- **Deployment-agnostic.** No hardcoded `localhost`, no cloud-only SDKs, everything bundled so it runs with zero internet.
+- **Deployment-agnostic.** No hardcoded `localhost`, no cloud-only SDKs; fonts and assets bundled locally so the running app depends on no external services. The pinned base images still have to reach Docker for the first build (§13.4).
 
 ---
 
@@ -395,11 +395,11 @@ If step 4 ever fails, the architecture has drifted and should be fixed before ad
 
 - **Latency:** vote → on-screen bar update under 300 ms on a LAN.
 - **Scale:** assumed **small room (<50)**, designed to handle a few hundred concurrent phones without a rewrite. *Assumption — confirm in §17.*
-- **Offline:** fully offline in v1. No CDNs, no external fonts, no analytics, no cloud API calls — Angular Material and fonts bundled locally, all three containers run on the presenter's machine.
+- **No external runtime services:** no CDNs, no external fonts, no analytics, no cloud API calls at runtime — Angular Material and fonts bundled locally, all three containers run on the presenter's machine. The first `docker compose up` still needs internet to pull the pinned base images (§13.4).
 - **Security / privacy:**
   - Presenter passwords hashed; auth required for editor, library, history and presenter controls.
   - Random 6-character room codes; audience endpoints public but scoped to a session and rate-limited; no CORS wildcard.
-  - **Nickname is required.** Votes are attributed to nicknames and persisted. No email/PII is collected from spectators, but answers are *not* anonymous to the presenter. The join page must say so plainly (e.g. *"Your nickname and answers are recorded and visible to the presenter"*).
+  - **Nickname is required.** Votes are attributed to nicknames and persisted. No email/PII is collected from spectators, but answers are *not* anonymous to the presenter. The join page must say so plainly, and must also disclose that **v1 uses plain HTTP on the LAN**, so someone able to observe the network could also read nicknames and answers in transit (e.g. *"Your nickname and answers are recorded and visible to the presenter. This connection is not encrypted, so others on this network could see them too."*).
   - Nicknames appear in saved statistics; they are **not displayed live in v1**, but are available for future leaderboards.
   - No secrets in code, image or logs; env vars only; containers run as non-root.
 - **Resilience:** refreshing the presenter tab must not kill the session; participant reconnect re-syncs state; PostgreSQL holds the durable copy on a named volume.
@@ -415,12 +415,12 @@ If step 4 ever fails, the architecture has drifted and should be fixed before ad
 |---|---|
 | LAN URL in a QR (phones can't resolve a laptop hostname) | `APP_BASE_URL` env var set to the machine's LAN IP; show a short join code as fallback. |
 | **QR points at `localhost` by mistake** | Document `APP_BASE_URL` prominently in `.env.example` and README; validate at session start. |
-| HTTPS / mixed-content when the domain arrives | Plain HTTP on LAN in v1; terminate TLS at deploy time. No hardcoded scheme. |
+| HTTPS / mixed-content when the domain arrives | Plain HTTP on LAN in v1; terminate TLS at deploy time. No hardcoded scheme. **Any exposure beyond the local machine (Phase 4) is gated on working HTTPS + secure WebSockets (WSS) and an HTTPS join URL**, verified before widening access and preserved on rollback; otherwise stay in local mode. The join notice discloses the v1 plaintext link (§10). |
 | WebSockets blocked (or by nginx) | Explicit `Upgrade` headers in `nginx.conf`; SSE + REST fallback path. |
 | Images bloat deck JSON / in-memory sessions | Resize and compress on upload, cap file size. |
 | **Modularity tax — over-engineering v1** | Keep registries tiny. No module federation, no plugin marketplace. Validate with §7.5. |
 | **Compose is 3 containers, not 1** | Accepted trade-off for the conventional layout. Healthchecks + `depends_on: service_healthy` make startup deterministic. |
-| **Auth on an offline, local app** | No mail server needed in v1 — recovery path to be decided (§17). |
+| **Auth on a local app with no mail server** | No mail server needed in v1 — recovery path to be decided (§17). |
 | **"Cloud" wording vs local DB** | Resolved: PostgreSQL container runs locally; Phase 4 hosted deployment is config-only. |
 | **Nickname-attributed votes vs audience privacy** | Disclose clearly on the join page; never collect emails. |
 | Angular Material theming / bundle size | M3 tokens for one-switch dark/light; tree-shake; bundle fonts locally. |
@@ -448,7 +448,7 @@ No deadline — we work through issues step by step, one small PR at a time.
   - Dark/light theme switch.
 - **Phase 2 — Consolidation + history (stats UI confirmed here).** Undo/redo polish, reconnect resilience, **session history view with per-participant statistics**, **post-session results export**, accessibility basics, `prefers-reduced-motion`.
 - **Phase 3 — New tools & displays (proving the registry).** Quiz, word cloud, Q&A/reactions; `pie` / `donut` / `leaderboard` renderers (nicknames); slide transitions + element entrances. Each should land via §7.5 with zero core changes.
-- **Phase 4 — Reach & polish.** Deploy behind a domain + HTTPS (config-only), **i18n** (extract centralized strings + add a locale), full accessibility pass, load test for a few hundred phones, final docs.
+- **Phase 4 — Reach & polish.** Deploy behind a domain + HTTPS (config-only), **i18n** (extract centralized strings + add a locale), full accessibility pass, load test for a few hundred phones, final docs. **HTTPS + secure WebSockets (WSS) + an HTTPS join URL are prerequisites for any exposure beyond the local machine** (§11); if they cannot be verified or a rollback would drop back to plaintext, do not widen access.
 
 **Not in the roadmap** (per your answers): multiple presenters / co-editing, audience PWA, PDF/PNG export, PPTX import, phone-as-remote, mirrored slides on phones.
 
@@ -495,10 +495,12 @@ docker compose down       # keeps the volume; never use -v unless you want data 
 ```
 Open `http://localhost:8080`.
 
+**Prerequisite: base images.** The Compose stack pins base-image tags (§3, §13.5), so the **first `docker compose up --build` needs internet** to pull them; subsequent runs use Docker's local image cache. To run on a machine with no internet, provision the pinned images once on a connected machine and load them (`docker pull` → `docker save -o prez-images.tar` → transfer → `docker load -i prez-images.tar`) before the first build. Offline operation was never a v1 requirement — this is an optional deployment recipe, not a guarantee.
+
 ### 13.5 Good practices (CodeRabbit will check these)
 Multi-stage builds · `.dockerignore` for both images · non-root runtime users · healthchecks + `depends_on` · pinned base-image tags · named volume with no host-path coupling · env-only config · no secrets in layers or logs · `.editorconfig` shared between front and back.
 
-> **Decision change:** the earlier "embedded H2 file DB on the machine" becomes **PostgreSQL in a container**. It is still local (runs on the presenter's machine, no internet), and it makes the Phase 4 hosted deployment a config-only change. Repository interfaces keep the code decoupled either way.
+> **Decision change:** the earlier "embedded H2 file DB on the machine" becomes **PostgreSQL in a container**. It is still local (runs on the presenter's machine), and it makes the Phase 4 hosted deployment a config-only change. Repository interfaces keep the code decoupled either way.
 
 ---
 
@@ -660,18 +662,19 @@ All decisions from our planning sessions, 2026-11-30.
 | F1 | Docker Compose shape? | **Most conventional: nginx + backend + DB** (3 services), one `docker compose up`. | §0, §3, §13 |
 | F2 | When to create GitHub issues? | **Open Phase 0–1 tickets now** — done: **#2–#21** with 8 custom labels. Phase 2–4 backlog stays in PLAN.md. | §14.5, §15 |
 | F3 | What to do about i18n? | **Defer to Phase 4.** v1 English-only, strings centralized, **no i18n library in v1**. | §0, §8, §12 |
+| G1 | Must v1 run with no internet? | **No — never a user requirement.** The "fully offline / no internet needed" wording was a planning assumption and has been removed. The first `docker compose up` needs internet to pull the pinned base images (or images pre-loaded); §13.4 documents the optional offline provisioning recipe. The no-CDNs / no-external-runtime-services constraint stays. | §0, §1, §4, §10, §13, §17, README |
 
 ---
 
 ## 17. Still open — remaining free-text questions
 
-**Resolved in this round:** stats UI → Phase 2 · nickname → required · deadline → none · animation → poll results only · i18n → deferred to Phase 4 · Docker → 3-service Compose (nginx + backend + PostgreSQL) · issues → **Phase 0–1 created on GitHub (#2–#21)** · gh installed.
+**Resolved in this round:** stats UI → Phase 2 · nickname → required · deadline → none · animation → poll results only · i18n → deferred to Phase 4 · Docker → 3-service Compose (nginx + backend + PostgreSQL) · issues → **Phase 0–1 created on GitHub (#2–#21)** · gh installed · **"no internet" wording removed — never a user requirement (G1)**.
 
 **Still unanswered** (low impact — happy to proceed on assumptions):
 
 1. **Name & branding.** I used "Prez" as a placeholder — what should the app actually be called?
 2. **Audience size.** I assumed a small room (<50) but designed for a few hundred. Real target?
-3. **Password recovery.** For an offline app with no mail server, do you want a recovery path (reset file / admin CLI), or is "no reset in v1" fine?
+3. **Password recovery.** For a local app with no mail server, do you want a recovery path (reset file / admin CLI), or is "no reset in v1" fine?
 4. **Export format.** You picked post-session results export — CSV, JSON, or an on-screen printable report?
 5. **Which language(s)** when Phase 4 arrives (and which stays the default).
 
