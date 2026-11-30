@@ -1,0 +1,68 @@
+# =============================================================================
+# Prez - root .gitignore
+# Keeps generated output, IDE metadata and secrets out of version control.
+# Each image build context has its own .dockerignore (frontend/, backend/).
+# =============================================================================
+
+# --- Secrets & local config --------------------------------------------------
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+
+# --- Node / Angular (frontend/) ----------------------------------------------
+node_modules/
+dist/
+.angular/
+.npm/
+.cache/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Java / Spring (backend/, Maven & Gradle) ----------------------------------
+target/
+build/
+.gradle/
+out/
+*.class
+*.jar
+!**/maven-wrapper.jar
+!**/gradle-wrapper.jar
+*.war
+*.ear
+hs_err_pid*
+replay_pid*
+
+# --- Docker / Compose ---------------------------------------------------------
+# Local developer overrides only; compose.yaml / .env.example stay tracked.
+docker-compose.override.yml
+docker-compose.override.yaml
+compose.override.yml
+compose.override.yaml
+
+# --- Logs ---------------------------------------------------------------------
+*.log
+
+# --- IDEs / editors ----------------------------------------------------------
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+*.swp
+*.swo
+*~
+
+# --- OS -----------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini

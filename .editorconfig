@@ -1,0 +1,32 @@
+# EditorConfig - shared by the Angular (frontend/) and Spring (backend/) sources.
+# https://editorconfig.org
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+# Angular sources and configuration
+[*.{ts,html,css,scss,json,yml,yaml}]
+indent_size = 2
+
+# Java / Spring sources and build descriptors
+[*.{java,xml,properties,gradle}]
+indent_size = 4
+
+# Markdown relies on two trailing spaces for hard line breaks.
+[*.md]
+trim_trailing_whitespace = false
+
+# Build scripts use tabs.
+[{Makefile,*.mk}]
+indent_style = tab
+
+# Windows shell scripts keep native line endings.
+[*.{cmd,bat}]
+end_of_line = crlf

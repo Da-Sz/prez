@@ -1,0 +1,107 @@
+# Prez
+
+> Lightweight PowerPoint + live interaction.
+
+Prez is a browser-based presentation tool with live audience interaction built
+in, not bolted on. Sign in, build a deck on a blank canvas, present fullscreen,
+and let the audience answer multiple-choice polls from their phones in real
+time — no app install, no account for spectators. Results animate onto the big
+screen as votes arrive.
+
+The full product and technical plan — decisions, architecture, the modular tool
+registry, the realtime protocol and the issue backlog — lives in
+[PLAN.md](PLAN.md).
+
+---
+
+## Status
+
+🚧 **Phase 0 — infrastructure.** This repository currently holds the plan and
+the repo-hygiene files only. Application code and `compose.yaml` are being
+added step by step, one focused PR per issue (see
+[PLAN.md §15](PLAN.md) for the backlog). The quickstart below becomes runnable
+once ticket **I-04** lands `compose.yaml` and `.env.example`; the commands and
+variables are documented here so the one-command run is discoverable from day
+one.
+
+## Run it with one command
+
+Prez runs on the presenter's own machine — a local PostgreSQL container, with
+no CDN, external fonts or cloud services at runtime. You only need
+[Docker](https://docs.docker.com/get-docker/) with the Compose plugin; no local
+Java, Node, Maven or npm install is required.
+
+The **first `docker compose up --build` needs internet** to pull the pinned
+base images; later runs use Docker's local cache. For a machine with no
+internet, see the base-image provisioning note in [PLAN.md §13.4](PLAN.md).
+
+```bash
+cp .env.example .env         # then set APP_BASE_URL and the passwords
+docker compose up --build -d
+docker compose logs -f
+```
+
+Open <http://localhost:8080>. To stop (the database volume is preserved):
+
+```bash
+docker compose down          # never add -v unless you want the data wiped
+```
+
+### Configuration
+
+`.env.example` is committed and contains no secrets; copy it to `.env`
+(gitignored) and edit the values before the first run:
+
+| Variable | Example | Purpose |
+|---|---|---|
+| `POSTGRES_DB` | `prez` | PostgreSQL database name |
+| `POSTGRES_USER` | `prez` | PostgreSQL user |
+| `POSTGRES_PASSWORD` | `<change-me>` | PostgreSQL password |
+| `APP_BASE_URL` | `http://localhost:8080` | **What the QR encodes.** Set to `http://<LAN-IP>:8080` for real presentations so phones can reach it. |
+| `JWT_SECRET` | `<change-me>` | Auth / session secret |
+| `APP_PORT` | `8080` | Host port for the frontend |
+
+> ⚠️ `APP_BASE_URL` must be reachable from the audience's phones. Leaving it
+> at `localhost` only works when a phone is the very same machine. Set it to
+> your computer's LAN IP before presenting.
+
+One `nginx` container serves the Angular SPA and proxies `/api/` and `/ws/` to
+the Spring Boot backend; durable data lives on a named PostgreSQL volume. See
+[PLAN.md §13](PLAN.md) for the full container layout and nginx configuration.
+
+## Repository layout
+
+```
+.
+├── .github/            # (I-05) CI workflow + issue/PR templates
+├── frontend/           # Angular 22 + Angular Material SPA, nginx.conf (I-02, I-04)
+│   └── .dockerignore  # build context for the frontend image
+├── backend/            # Spring Boot, Java 25 — REST, WebSocket, auth (I-03, I-04)
+│   └── .dockerignore  # build context for the backend image
+├── .editorconfig       # shared formatting rules for frontend and backend
+├── .env.example        # (I-04) committed, secret-free configuration template
+├── .gitignore
+├── compose.yaml        # (I-04) nginx + backend + db
+├── LICENSE             # GNU GPL v3
+├── PLAN.md             # product & technical plan
+└── README.md
+```
+
+## Development / contributing
+
+The workflow is one focused PR per GitHub issue:
+
+```
+issue #N → branch feat|fix|chore|docs/<N>-<slug> → small Conventional Commits
+        → PR "Closes #N" → GitHub Actions CI → CodeRabbit review → fix → merge
+```
+
+Keep PRs small (~100–300 changed lines), commit in small logical steps, and
+address every valid review finding before merging. Conventional Commit style:
+`chore(docker): pin postgres tag`. The full checklist in `CONTRIBUTING.md`
+arrives with I-05; the rationale is in [PLAN.md §14](PLAN.md).
+
+## License
+
+Distributed under the [GNU General Public License v3.0](LICENSE). See
+[LICENSE](LICENSE) for the full text.
