@@ -13,6 +13,7 @@ module.exports = tseslint.config(
     processor: angular.processInlineTemplates,
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
+      '@angular-eslint/component-max-inline-declarations': ['error', { template: 0 }],
     },
   },
   {
