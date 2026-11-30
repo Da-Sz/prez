@@ -462,9 +462,9 @@ No deadline — we work through issues step by step, one small PR at a time.
 
 | Service | Image / build | Role |
 |---|---|---|
-| `frontend` | Multi-stage: `node:<pinned>-alpine` builds Angular → `nginx:<pinned>-alpine` | Serves the Angular SPA, proxies `/api/` and `/ws/` to `backend` |
-| `backend` | Multi-stage: JDK 25 build (Maven/Gradle) → `eclipse-temurin:25-jre` runtime | REST + WebSocket + auth + persistence |
-| `db` | `postgres:<pinned>-alpine` | PostgreSQL, data on a named volume |
+| `frontend` | Multi-stage: `node:24.22.3-alpine` builds Angular → `nginx:1.29.8-alpine` (non-root, port 8080) | Serves the Angular SPA, proxies `/api/` and `/ws/` to `backend` |
+| `backend` | Multi-stage: `maven:3.9.16-eclipse-temurin-25` build → `eclipse-temurin:25.0.5.1_2-jre` runtime (non-root) | REST + WebSocket + auth + persistence |
+| `db` | `postgres:18.7-alpine` | PostgreSQL, data on a named volume |
 
 `compose.yaml`: one named network, one named volume for PG data, `depends_on: db: condition: service_healthy`, healthchecks on backend (`/actuator/health`) and db (`pg_isready`), restart policy `unless-stopped`, non-root users, **pinned tags (never `latest`)**, ports exposed only for `frontend`.
 
