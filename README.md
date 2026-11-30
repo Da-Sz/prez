@@ -16,14 +16,14 @@ registry, the realtime protocol and the issue backlog — lives in
 
 ## Status
 
-🚧 **Phase 0 — infrastructure.** Done: repo hygiene (I-01) and the Angular 22 +
-Angular Material frontend scaffold with the dark/light theme switch (I-02).
-Still to come: the Spring Boot backend (I-03), the `compose.yaml` stack (I-04)
-and CI (I-05) — one focused PR per issue (see
-[PLAN.md §15](PLAN.md) for the backlog). The quickstart below becomes runnable
-once ticket **I-04** lands `compose.yaml` and `.env.example`; the commands and
-variables are documented here so the one-command run is discoverable from day
-one.
+🚧 **Phase 0 — infrastructure.** Done: repo hygiene (I-01), the Angular 22 +
+Angular Material + Tailwind frontend scaffold with the dark/light theme switch
+(I-02), and the Spring Boot 4.2.0 / Java 25 backend scaffold (I-03). Still to
+come: the `compose.yaml` stack (I-04) and CI (I-05) — one focused PR per issue
+(see [PLAN.md §15](PLAN.md) for the backlog). The quickstart below becomes
+runnable once ticket **I-04** lands `compose.yaml` and `.env.example`; the
+commands and variables are documented here so the one-command run is
+discoverable from day one.
 
 ## Run it with one command
 
@@ -67,6 +67,22 @@ Tailwind utility classes: the only stylesheets are `src/styles.css` (Tailwind
 entry plus M3 token aliases) and `src/theme.scss` (the `mat.theme` mixin that
 emits Angular Material's M3 tokens). There are no authored CSS rules. The app
 uses system fonts and makes no external font or CDN requests.
+
+### Backend development (I-03)
+
+The Spring Boot app lives in `backend/`. With JDK 25 and Maven 3.9.x installed
+locally:
+
+```bash
+cd backend
+mvn verify           # Spotless format check + compile + tests
+mvn spring-boot:run  # http://localhost:8080
+```
+
+`backend/pom.xml` pins Spring Boot **4.2.0** and `maven.compiler.release=25`.
+Spring Boot Actuator exposes `/actuator/health`; an integration test asserts it
+returns `UP`. The package layout separates `config`, `domain`, `api`, `session`
+and `interaction`, and controllers return DTO records only.
 
 ### Configuration
 

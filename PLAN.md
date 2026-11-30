@@ -104,7 +104,7 @@ Phone (audience)        Backend (Spring)            Presenter (Angular)
 | Frontend | **Angular 22 + TypeScript** (strict mode) | Standalone components, signals for state, lazy-loaded feature modules. Routes: `/login`, `/library`, `/editor/:deckId`, `/present/:code`, `/join/:code`, `/history`. |
 | UI library | **Angular Material** + **Tailwind CSS** | Material emits M3 design tokens (`mat.theme`); Tailwind utilities consume them via `--color-*` aliases, with a minimal generated stylesheet and **no authored CSS rules**. Tokens use `light-dark()`, so the **dark ↔ light theme switch** is one `color-scheme` swap. Bundle fonts locally — no CDN. |
 | Backend | **Java 25** (LTS) | Virtual threads suit the realtime fan-out nicely. |
-| Framework | **Latest stable Spring Boot / Spring Framework** | Verify the exact current GA patch at kickoff and pin it (likely the 4.x / 7.x line). These release lines move fast. |
+| Framework | **Spring Boot 4.2.0** (pinned) | Exact GA patch pinned at I-03 kickoff; Spring Framework version comes from Boot's managed dependencies. Java 25 toolchain via `maven.compiler.release`. No `latest` tags. |
 | Auth | **Spring Security** | Email/username + password, hashed (bcrypt/Argon2), session cookie or JWT. Audience endpoints public; editor/presenter/history protected. |
 | Realtime | **WebSocket (STOMP)** primary, **SSE + REST** fallback | STOMP gives per-session topics; the fallback covers venue networks that block WebSockets. |
 | Persistence | **PostgreSQL** (container) | Repositories behind interfaces; migrations via Flyway/Liquibase. *Decision changed from embedded H2 — see §13.* |
@@ -665,6 +665,7 @@ All decisions from our planning sessions, 2026-11-30.
 | F3 | What to do about i18n? | **Defer to Phase 4.** v1 English-only, strings centralized, **no i18n library in v1**. | §0, §8, §12 |
 | G1 | Must v1 run with no internet? | **No — never a user requirement.** The "fully offline / no internet needed" wording was a planning assumption and has been removed. The first `docker compose up` needs internet to pull the pinned base images (or images pre-loaded); §13.4 documents the optional offline provisioning recipe. The no-CDNs / no-external-runtime-services constraint stays. | §0, §1, §4, §10, §13, §17, README |
 | G2 | Frontend styling approach? | **Tailwind CSS utilities, with only a minimal generated stylesheet** (`@import "tailwindcss"` plus the `mat.theme` M3-token mixin). No authored CSS rules. Angular Material theming stays, so D1 is unchanged. | §3, §6, §14.4 |
+| G3 | Backend framework version? | **Spring Boot 4.2.0** — current GA at I-03 kickoff, pinned in `backend/pom.xml` with `maven.compiler.release=25`. Spring Framework comes from Boot's managed dependencies. | §3, §13 |
 
 ---
 
