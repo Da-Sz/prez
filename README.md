@@ -61,9 +61,12 @@ npm run format:check
 npm start            # ng serve on http://localhost:4200
 ```
 
-All Angular, Material and tooling versions are pinned exactly in
-`frontend/package.json` and locked in `frontend/package-lock.json`. The app uses
-system fonts and M3 design tokens — it makes no external font or CDN requests.
+All Angular, Material, Tailwind and tooling versions are pinned exactly in
+`frontend/package.json` and locked in `frontend/package-lock.json`. Styling is
+Tailwind utility classes: the only stylesheets are `src/styles.css` (Tailwind
+entry plus M3 token aliases) and `src/theme.scss` (the `mat.theme` mixin that
+emits Angular Material's M3 tokens). There are no authored CSS rules. The app
+uses system fonts and makes no external font or CDN requests.
 
 ### Configuration
 
