@@ -13,6 +13,18 @@ module.exports = tseslint.config(
     processor: angular.processInlineTemplates,
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
+      '@angular-eslint/component-max-inline-declarations': ['error', { template: 0 }],
+      // Reject any direct `template` metadata property (literal or identifier),
+      // which the line-count rule misses. Child combinators keep nested provider
+      // data such as `useValue: { template: ... }` out of this selector's scope.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'CallExpression[callee.name="Component"] > ObjectExpression.arguments > Property[key.name="template"]',
+          message: 'Use templateUrl with a dedicated .html file; inline templates are not allowed.',
+        },
+      ],
     },
   },
   {

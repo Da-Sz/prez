@@ -532,6 +532,7 @@ On every PR: Angular lint + build + unit tests · Java format check + build + te
 **TypeScript / Angular**
 - `strict: true`; **no `any`**, no unjustified non-null assertions.
 - Standalone components, signals, `ChangeDetectionStrategy.OnPush`, `takeUntilDestroyed` for subscriptions.
+- **All HTML templates live in a dedicated `.html` file** (`templateUrl`); no inline `template:` strings. Enforced by `@angular-eslint/component-max-inline-declarations` with `template: 0`, plus `no-restricted-syntax` on `Component` decorators so identifier-valued `template` properties are rejected too.
 - No business logic in templates; small single-purpose components; pure functions for geometry/tally math.
 - Tool modules never import each other (§7.2); deck JSON goes through `serialize`/`deserialize`.
 
