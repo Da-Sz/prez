@@ -415,7 +415,7 @@ If step 4 ever fails, the architecture has drifted and should be fixed before ad
 |---|---|
 | LAN URL in a QR (phones can't resolve a laptop hostname) | `APP_BASE_URL` env var set to the machine's LAN IP; show a short join code as fallback. |
 | **QR points at `localhost` by mistake** | Document `APP_BASE_URL` prominently in `.env.example` and README; validate at session start. |
-| HTTPS / mixed-content when the domain arrives | Plain HTTP on LAN in v1; terminate TLS at deploy time. No hardcoded scheme. **Any exposure beyond the local machine (Phase 4) is gated on working HTTPS + secure WebSockets (WSS) and an HTTPS join URL**, verified before widening access and preserved on rollback; otherwise stay in local mode. The join notice discloses the v1 plaintext link (§10). |
+| HTTPS / mixed-content when the domain arrives | Plain HTTP on LAN in v1; terminate TLS at deploy time. No hardcoded scheme. **Public internet exposure (Phase 4 domain deployment) is gated on working HTTPS + secure WebSockets (WSS) and an HTTPS join URL**, verified before widening access and preserved on rollback; otherwise stay in local mode (LAN access only). LAN phone access in v1 is not covered by this gate. The join notice discloses the v1 plaintext link (§10). |
 | WebSockets blocked (or by nginx) | Explicit `Upgrade` headers in `nginx.conf`; SSE + REST fallback path. |
 | Images bloat deck JSON / in-memory sessions | Resize and compress on upload, cap file size. |
 | **Modularity tax — over-engineering v1** | Keep registries tiny. No module federation, no plugin marketplace. Validate with §7.5. |
@@ -448,7 +448,7 @@ No deadline — we work through issues step by step, one small PR at a time.
   - Dark/light theme switch.
 - **Phase 2 — Consolidation + history (stats UI confirmed here).** Undo/redo polish, reconnect resilience, **session history view with per-participant statistics**, **post-session results export**, accessibility basics, `prefers-reduced-motion`.
 - **Phase 3 — New tools & displays (proving the registry).** Quiz, word cloud, Q&A/reactions; `pie` / `donut` / `leaderboard` renderers (nicknames); slide transitions + element entrances. Each should land via §7.5 with zero core changes.
-- **Phase 4 — Reach & polish.** Deploy behind a domain + HTTPS (config-only), **i18n** (extract centralized strings + add a locale), full accessibility pass, load test for a few hundred phones, final docs. **HTTPS + secure WebSockets (WSS) + an HTTPS join URL are prerequisites for any exposure beyond the local machine** (§11); if they cannot be verified or a rollback would drop back to plaintext, do not widen access.
+- **Phase 4 — Reach & polish.** Deploy behind a domain + HTTPS (config-only), **i18n** (extract centralized strings + add a locale), full accessibility pass, load test for a few hundred phones, final docs. **HTTPS + secure WebSockets (WSS) + an HTTPS join URL are prerequisites for public internet exposure (this Phase 4 domain deployment)** (§11); if they cannot be verified or a rollback would drop back to plaintext, do not widen access. v1 LAN phone access stays plain HTTP and is outside this gate.
 
 **Not in the roadmap** (per your answers): multiple presenters / co-editing, audience PWA, PDF/PNG export, PPTX import, phone-as-remote, mirrored slides on phones.
 
