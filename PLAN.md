@@ -102,7 +102,7 @@ Phone (audience)        Backend (Spring)            Presenter (Angular)
 | Layer | Choice | Notes |
 |---|---|---|
 | Frontend | **Angular 22 + TypeScript** (strict mode) | Standalone components, signals for state, lazy-loaded feature modules. Routes: `/login`, `/library`, `/editor/:deckId`, `/present/:code`, `/join/:code`, `/history`. |
-| UI library | **Angular Material** | M3 design tokens / CSS variables so the **dark ↔ light theme switch** is one token swap. Bundle fonts locally — no CDN. |
+| UI library | **Angular Material** + **Tailwind CSS** | Material emits M3 design tokens (`mat.theme`); Tailwind utilities consume them via `--color-*` aliases, with a minimal generated stylesheet and **no authored CSS rules**. Tokens use `light-dark()`, so the **dark ↔ light theme switch** is one `color-scheme` swap. Bundle fonts locally — no CDN. |
 | Backend | **Java 25** (LTS) | Virtual threads suit the realtime fan-out nicely. |
 | Framework | **Latest stable Spring Boot / Spring Framework** | Verify the exact current GA patch at kickoff and pin it (likely the 4.x / 7.x line). These release lines move fast. |
 | Auth | **Spring Security** | Email/username + password, hashed (bcrypt/Argon2), session cookie or JWT. Audience endpoints public; editor/presenter/history protected. |
@@ -663,12 +663,13 @@ All decisions from our planning sessions, 2026-11-30.
 | F2 | When to create GitHub issues? | **Open Phase 0–1 tickets now** — done: **#2–#21** with 8 custom labels. Phase 2–4 backlog stays in PLAN.md. | §14.5, §15 |
 | F3 | What to do about i18n? | **Defer to Phase 4.** v1 English-only, strings centralized, **no i18n library in v1**. | §0, §8, §12 |
 | G1 | Must v1 run with no internet? | **No — never a user requirement.** The "fully offline / no internet needed" wording was a planning assumption and has been removed. The first `docker compose up` needs internet to pull the pinned base images (or images pre-loaded); §13.4 documents the optional offline provisioning recipe. The no-CDNs / no-external-runtime-services constraint stays. | §0, §1, §4, §10, §13, §17, README |
+| G2 | Frontend styling approach? | **Tailwind CSS utilities, with only a minimal generated stylesheet** (`@import "tailwindcss"` plus the `mat.theme` M3-token mixin). No authored CSS rules. Angular Material theming stays, so D1 is unchanged. | §3, §6, §14.4 |
 
 ---
 
 ## 17. Still open — remaining free-text questions
 
-**Resolved in this round:** stats UI → Phase 2 · nickname → required · deadline → none · animation → poll results only · i18n → deferred to Phase 4 · Docker → 3-service Compose (nginx + backend + PostgreSQL) · issues → **Phase 0–1 created on GitHub (#2–#21)** · gh installed · **"no internet" wording removed — never a user requirement (G1)**.
+**Resolved in this round:** stats UI → Phase 2 · nickname → required · deadline → none · animation → poll results only · i18n → deferred to Phase 4 · Docker → 3-service Compose (nginx + backend + PostgreSQL) · issues → **Phase 0–1 created on GitHub (#2–#21)** · gh installed · **"no internet" wording removed — never a user requirement (G1)** · frontend styling → Tailwind utilities + minimal CSS (G2).
 
 **Still unanswered** (low impact — happy to proceed on assumptions):
 

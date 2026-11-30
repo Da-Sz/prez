@@ -16,9 +16,10 @@ registry, the realtime protocol and the issue backlog — lives in
 
 ## Status
 
-🚧 **Phase 0 — infrastructure.** This repository currently holds the plan and
-the repo-hygiene files only. Application code and `compose.yaml` are being
-added step by step, one focused PR per issue (see
+🚧 **Phase 0 — infrastructure.** Done: repo hygiene (I-01) and the Angular 22 +
+Angular Material frontend scaffold with the dark/light theme switch (I-02).
+Still to come: the Spring Boot backend (I-03), the `compose.yaml` stack (I-04)
+and CI (I-05) — one focused PR per issue (see
 [PLAN.md §15](PLAN.md) for the backlog). The quickstart below becomes runnable
 once ticket **I-04** lands `compose.yaml` and `.env.example`; the commands and
 variables are documented here so the one-command run is discoverable from day
@@ -46,6 +47,26 @@ Open <http://localhost:8080>. To stop (the database volume is preserved):
 ```bash
 docker compose down          # never add -v unless you want the data wiped
 ```
+
+### Frontend development (I-02)
+
+The Angular app lives in `frontend/`. With Node/npm installed locally:
+
+```bash
+cd frontend
+npm ci
+npm run build        # ng build (production)
+npm run lint         # eslint (angular-eslint + typescript-eslint)
+npm run format:check
+npm start            # ng serve on http://localhost:4200
+```
+
+All Angular, Material, Tailwind and tooling versions are pinned exactly in
+`frontend/package.json` and locked in `frontend/package-lock.json`. Styling is
+Tailwind utility classes: the only stylesheets are `src/styles.css` (Tailwind
+entry plus M3 token aliases) and `src/theme.scss` (the `mat.theme` mixin that
+emits Angular Material's M3 tokens). There are no authored CSS rules. The app
+uses system fonts and makes no external font or CDN requests.
 
 ### Configuration
 

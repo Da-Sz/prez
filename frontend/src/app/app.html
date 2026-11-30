@@ -1,0 +1,27 @@
+<mat-toolbar
+  class="flex items-center gap-2 border-b border-outline-variant bg-surface-container text-on-surface"
+>
+  <span class="text-xl font-semibold text-primary">Prez</span>
+  <nav class="flex items-center gap-4" aria-label="Main navigation">
+    <a
+      class="text-on-surface-variant no-underline hover:text-primary hover:underline focus-visible:text-primary focus-visible:underline"
+      routerLink="/library"
+    >
+      Library
+    </a>
+    <a
+      class="text-on-surface-variant no-underline hover:text-primary hover:underline focus-visible:text-primary focus-visible:underline"
+      routerLink="/history"
+    >
+      History
+    </a>
+  </nav>
+  <span class="flex-1"></span>
+  <button matButton type="button" (click)="theme.toggle()">
+    {{ theme.isDark() ? 'Switch to light theme' : 'Switch to dark theme' }}
+  </button>
+</mat-toolbar>
+
+<main class="p-6">
+  <router-outlet />
+</main>
