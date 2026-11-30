@@ -17,8 +17,8 @@
     </a>
   </nav>
   <span class="flex-1"></span>
-  <button matButton type="button" [attr.aria-pressed]="theme.isDark()" (click)="theme.toggle()">
-    {{ theme.isDark() ? 'Light theme' : 'Dark theme' }}
+  <button matButton type="button" (click)="theme.toggle()">
+    {{ theme.isDark() ? 'Switch to light theme' : 'Switch to dark theme' }}
   </button>
 </mat-toolbar>
 
