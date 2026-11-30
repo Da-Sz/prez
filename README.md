@@ -29,8 +29,9 @@ discoverable from day one.
 
 Prez runs on the presenter's own machine — a local PostgreSQL container, with
 no CDN, external fonts or cloud services at runtime. You only need
-[Docker](https://docs.docker.com/get-docker/) with the Compose plugin; no local
-Java, Node, Maven or npm install is required.
+[Docker](https://docs.docker.com/get-docker/) with the Compose plugin; the
+Compose flow needs no local Java, Node, Maven or npm install. Local development
+of each app does need its toolchain — see the sections below.
 
 The **first `docker compose up --build` needs internet** to pull the pinned
 base images; later runs use Docker's local cache. For a machine with no
