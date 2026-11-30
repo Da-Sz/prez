@@ -1,21 +1,27 @@
-<mat-toolbar class="app-toolbar">
-  <span class="app-brand">Prez</span>
-  <nav class="app-nav" aria-label="Main navigation">
-    <a class="app-nav-link" routerLink="/library">Library</a>
-    <a class="app-nav-link" routerLink="/history">History</a>
+<mat-toolbar
+  class="flex items-center gap-2 border-b border-outline-variant bg-surface-container text-on-surface"
+>
+  <span class="text-xl font-semibold text-primary">Prez</span>
+  <nav class="flex items-center gap-4" aria-label="Main navigation">
+    <a
+      class="text-on-surface-variant no-underline hover:text-primary hover:underline focus-visible:text-primary focus-visible:underline"
+      routerLink="/library"
+    >
+      Library
+    </a>
+    <a
+      class="text-on-surface-variant no-underline hover:text-primary hover:underline focus-visible:text-primary focus-visible:underline"
+      routerLink="/history"
+    >
+      History
+    </a>
   </nav>
-  <span class="app-spacer"></span>
-  <button
-    matButton
-    type="button"
-    class="app-theme-toggle"
-    [attr.aria-pressed]="theme.isDark()"
-    (click)="theme.toggle()"
-  >
+  <span class="flex-1"></span>
+  <button matButton type="button" [attr.aria-pressed]="theme.isDark()" (click)="theme.toggle()">
     {{ theme.isDark() ? 'Light theme' : 'Dark theme' }}
   </button>
 </mat-toolbar>
 
-<main class="app-content">
+<main class="p-6">
   <router-outlet />
 </main>

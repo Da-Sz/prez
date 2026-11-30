@@ -9,7 +9,6 @@ const STORAGE_KEY = 'prez-theme';
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   private readonly document = inject(DOCUMENT);
-  private readonly storage = this.document.defaultView?.localStorage;
 
   readonly mode = signal<ThemeMode>(this.initialMode());
   readonly isDark = computed(() => this.mode() === 'dark');
@@ -17,9 +16,8 @@ export class ThemeService {
   constructor() {
     effect(() => {
       const mode = this.mode();
-      const root = this.document.documentElement;
-      root.style.colorScheme = mode;
-      this.storage?.setItem(STORAGE_KEY, mode);
+      this.document.documentElement.style.colorScheme = mode;
+      this.persist(mode);
     });
   }
 
@@ -28,12 +26,33 @@ export class ThemeService {
   }
 
   private initialMode(): ThemeMode {
-    const stored = this.storage?.getItem(STORAGE_KEY);
+    const stored = this.read();
     if (stored === 'light' || stored === 'dark') {
       return stored;
     }
     return this.document.defaultView?.matchMedia('(prefers-color-scheme: dark)').matches
       ? 'dark'
       : 'light';
+  }
+
+  /** Accessing localStorage itself can throw SecurityError under browser policy. */
+  private read(): string | null {
+    try {
+      return this.document.defaultView?.localStorage.getItem(STORAGE_KEY) ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Persistence is best-effort: a blocked or full store must not break the theme. */
+  private persist(mode: ThemeMode): void {
+    try {
+      this.document.defaultView?.localStorage.setItem(STORAGE_KEY, mode);
+    } catch (error: unknown) {
+      console.warn(
+        'Prez: theme preference could not be persisted; the in-memory theme stays active.',
+        error,
+      );
+    }
   }
 }

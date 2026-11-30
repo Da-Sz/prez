@@ -8,8 +8,8 @@ import { ThemeService } from './theme.service';
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, MatToolbarModule, MatButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block min-h-screen bg-surface text-on-surface' },
   templateUrl: './app.html',
-  styleUrl: './app.scss',
 })
 export class App {
   protected readonly theme = inject(ThemeService);

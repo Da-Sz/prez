@@ -1,0 +1,15 @@
+@import 'tailwindcss';
+
+/* Tailwind theme aliases for the Angular Material M3 tokens emitted by
+   theme.scss. Those tokens are light-dark() values, so every utility below
+   follows the persisted color-scheme toggle automatically. */
+@theme {
+  --color-surface: var(--mat-sys-surface);
+  --color-surface-container: var(--mat-sys-surface-container);
+  --color-surface-container-low: var(--mat-sys-surface-container-low);
+  --color-on-surface: var(--mat-sys-on-surface);
+  --color-on-surface-variant: var(--mat-sys-on-surface-variant);
+  --color-primary: var(--mat-sys-primary);
+  --color-outline-variant: var(--mat-sys-outline-variant);
+  --radius-m3: var(--mat-sys-corner-medium);
+}
