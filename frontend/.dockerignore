@@ -1,0 +1,35 @@
+# Build context: ./frontend (Angular 22 SPA -> nginx image, added in I-04).
+# Keep src/, package.json, package-lock.json, angular.json, tsconfig*.json,
+# nginx.conf and Dockerfile. Drop generated output, dependencies, VCS/IDE
+# metadata and local secrets so they never enter the build context.
+
+# Generated output & dependencies
+node_modules/
+dist/
+.angular/
+.npm/
+.cache/
+coverage/
+*.tsbuildinfo
+
+# VCS, IDE and OS metadata
+.git/
+.gitignore
+.editorconfig
+.vscode/
+.idea/
+*.iml
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Local secrets / config
+.env
+.env.*
+!.env.example
+
+# Logs & docs
+*.log
+npm-debug.log*
+*.md

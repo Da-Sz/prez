@@ -1,0 +1,41 @@
+# Build context: ./backend (Spring Boot / Java 25 image, added in I-04).
+# Keep src/, pom.xml / build.gradle* and the build wrapper (mvnw, .mvn/,
+# gradlew, gradle/wrapper/*). Note: *.jar is intentionally NOT ignored -
+# the Maven/Gradle wrapper jars are committed and needed to build offline.
+# Drop build output, caches, VCS/IDE metadata and local secrets.
+
+# Build output & caches
+target/
+build/
+.gradle/
+out/
+*.class
+hs_err_pid*
+replay_pid*
+
+# VCS, IDE and OS metadata
+.git/
+.gitignore
+.editorconfig
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Local secrets / config
+.env
+.env.*
+!.env.example
+
+# Logs & docs
+*.log
+*.md
