@@ -24,10 +24,11 @@ coverage/
 .DS_Store
 Thumbs.db
 
-# Local secrets / config
-.env
-.env.*
-!.env.example
+# Local secrets / config (Docker matches unrooted patterns only at the
+# context root, so **/ is needed for nested files such as src/.env.local)
+**/.env
+**/.env.*
+!**/.env.example
 
 # Logs & docs
 *.log
