@@ -14,6 +14,14 @@ module.exports = tseslint.config(
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
       '@angular-eslint/component-max-inline-declarations': ['error', { template: 0 }],
+      // Also reject identifier-valued `template` properties, which the line-count rule misses.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'CallExpression[callee.name="Component"] Property[key.name="template"]',
+          message: 'Use templateUrl with a dedicated .html file; inline templates are not allowed.',
+        },
+      ],
     },
   },
   {
