@@ -462,9 +462,9 @@ No deadline — we work through issues step by step, one small PR at a time.
 
 | Service | Image / build | Role |
 |---|---|---|
-| `frontend` | Multi-stage: `node:<pinned>-alpine` builds Angular → `nginx:<pinned>-alpine` | Serves the Angular SPA, proxies `/api/` and `/ws/` to `backend` |
-| `backend` | Multi-stage: JDK 25 build (Maven/Gradle) → `eclipse-temurin:25-jre` runtime | REST + WebSocket + auth + persistence |
-| `db` | `postgres:<pinned>-alpine` | PostgreSQL, data on a named volume |
+| `frontend` | Multi-stage: `node:24.22.3-alpine` builds Angular → `nginx:1.29.8-alpine` (non-root, port 8080) | Serves the Angular SPA, proxies `/api/` and `/ws/` to `backend` |
+| `backend` | Multi-stage: `maven:3.9.16-eclipse-temurin-25` build → `eclipse-temurin:25.0.5.1_2-jre` runtime (non-root) | REST + WebSocket + auth + persistence |
+| `db` | `postgres:18.7-alpine` | PostgreSQL, data on a named volume |
 
 `compose.yaml`: one named network, one named volume for PG data, `depends_on: db: condition: service_healthy`, healthchecks on backend (`/actuator/health`) and db (`pg_isready`), restart policy `unless-stopped`, non-root users, **pinned tags (never `latest`)**, ports exposed only for `frontend`.
 
@@ -495,7 +495,9 @@ docker compose down       # keeps the volume; never use -v unless you want data 
 ```
 Open `http://localhost:8080`.
 
-**Prerequisite: base images.** The Compose stack pins base-image tags (§3, §13.5), so the **first `docker compose up --build` needs internet** to pull them; subsequent runs use Docker's local image cache. To run on a machine with no internet, provision the pinned images once on a connected machine and load them (`docker pull` → `docker save -o prez-images.tar` → transfer → `docker load -i prez-images.tar`) before the first build. Offline operation was never a v1 requirement — this is an optional deployment recipe, not a guarantee.
+**Prerequisite: image provisioning.** Every base-image tag is pinned (§3, §13.5). The **first `docker compose up --build` needs internet**: Compose pulls the base images and the builds run `npm ci`, Maven and `apt-get`, which fetch dependencies the base images do not contain. Later runs use Docker's local cache.
+
+For a machine with no internet, build the stack on a connected machine and export the resulting images together with PostgreSQL (`docker save -o prez-images.tar prez-frontend prez-backend postgres:18.7-alpine`, using the Compose project name `prez`). Transfer the archive **plus `compose.yaml` and a `.env` prepared from `.env.example`** — the offline machine has no checkout, so `docker compose up` needs both files locally. Load the images (`docker load -i prez-images.tar`), then start the stack **without rebuilding** (`docker compose up -d` from the directory holding `compose.yaml`, no `--build`). This supports offline *startup* only; it does not promise offline *builds*. Offline operation was never a v1 requirement (G1) — this is an optional deployment recipe, not a guarantee.
 
 ### 13.5 Good practices (CodeRabbit will check these)
 Multi-stage builds · `.dockerignore` for both images · non-root runtime users · healthchecks + `depends_on` · pinned base-image tags · named volume with no host-path coupling · env-only config · no secrets in layers or logs · `.editorconfig` shared between front and back.

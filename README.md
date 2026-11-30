@@ -18,12 +18,11 @@ registry, the realtime protocol and the issue backlog — lives in
 
 🚧 **Phase 0 — infrastructure.** Done: repo hygiene (I-01), the Angular 22 +
 Angular Material + Tailwind frontend scaffold with the dark/light theme switch
-(I-02), and the Spring Boot 4.2.0 / Java 25 backend scaffold (I-03). Still to
-come: the `compose.yaml` stack (I-04) and CI (I-05) — one focused PR per issue
-(see [PLAN.md §15](PLAN.md) for the backlog). The quickstart below becomes
-runnable once ticket **I-04** lands `compose.yaml` and `.env.example`; the
-commands and variables are documented here so the one-command run is
-discoverable from day one.
+(I-02), the Spring Boot 4.2.0 / Java 25 backend scaffold (I-03), and the
+three-service Docker Compose stack (I-04). Still to come: CI (I-05) and the
+Phase 0 spike (I-06) — one focused PR per issue (see
+[PLAN.md §15](PLAN.md) for the backlog). `docker compose up --build -d` is now
+the one command needed to run the whole app.
 
 ## Run it with one command
 
