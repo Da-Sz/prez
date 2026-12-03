@@ -14,7 +14,7 @@ Closes #N
 
 ## Screenshots
 
-<!-- Required for any UI change: light + dark theme. Delete this section if none.
+<!-- Required for any UI change: light + dark theme. Delete this section if none. -->
 
 | Light | Dark |
 |---|---|
