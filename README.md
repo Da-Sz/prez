@@ -84,6 +84,29 @@ Spring Boot Actuator exposes `/actuator/health`; an integration test asserts it
 returns `UP`. The package layout separates `config`, `domain`, `api`, `session`
 and `interaction`, and controllers return DTO records only.
 
+### Line endings (Windows)
+
+All text files are LF, enforced by `.gitattributes` and `.editorconfig`. This
+matters because the backend image is built in a Linux container where Spotless
+requires LF — copying a CRLF working tree into that container makes
+`mvn package` fail.
+
+Fresh clones are correct automatically. But a Windows checkout made **before**
+`.gitattributes` existed can still hold CRLF files: `git pull` does not rewrite
+unchanged files, so the backend build keeps failing there. Commit or stash any
+local work first. **Run the refresh from the repository root** — the preceding
+section `cd`s into `backend/`, where `.` would only cover backend files:
+
+```bash
+cd "$(git rev-parse --show-toplevel)"   # repository root, not backend/
+git rm --cached -r .   # forget the cached CRLF entries
+git reset --hard       # re-check out every tracked file with the LF rule
+```
+
+Or simply re-clone the repository. Untracked/ignored files such as `.env` are
+not affected. Verify with `git ls-files --eol` — text files should report
+`w/lf`; `w/crlf` means the refresh is still needed.
+
 ### Configuration
 
 `.env.example` is committed and contains no secrets; copy it to `.env`
