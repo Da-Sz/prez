@@ -94,9 +94,11 @@ requires LF — copying a CRLF working tree into that container makes
 Fresh clones are correct automatically. But a Windows checkout made **before**
 `.gitattributes` existed can still hold CRLF files: `git pull` does not rewrite
 unchanged files, so the backend build keeps failing there. Commit or stash any
-local work first, then refresh the checkout:
+local work first. **Run the refresh from the repository root** — the preceding
+section `cd`s into `backend/`, where `.` would only cover backend files:
 
 ```bash
+cd "$(git rev-parse --show-toplevel)"   # repository root, not backend/
 git rm --cached -r .   # forget the cached CRLF entries
 git reset --hard       # re-check out every tracked file with the LF rule
 ```
