@@ -1,6 +1,8 @@
 # Force LF in the working tree on every platform, matching .editorconfig.
 # Linux/container builds (e.g. Spotless lineEndings=UNIX) must not receive
 # CRLF files from a Windows checkout with core.autocrlf=true.
+# This only affects files Git writes from now on: existing CRLF checkouts need a
+# refresh (see README, "Line endings (Windows)").
 * text=auto eol=lf
 
 # Never normalize binary assets.
