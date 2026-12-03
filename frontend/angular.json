@@ -87,6 +87,14 @@
             }
           },
           "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "tsconfig.spec.json",
+            "buildTarget": "prez:build:development",
+            "runner": "vitest"
+          }
         }
       }
     }
