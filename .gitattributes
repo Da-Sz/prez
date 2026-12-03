@@ -1,0 +1,14 @@
+# Force LF in the working tree on every platform, matching .editorconfig.
+# Linux/container builds (e.g. Spotless lineEndings=UNIX) must not receive
+# CRLF files from a Windows checkout with core.autocrlf=true.
+* text=auto eol=lf
+
+# Never normalize binary assets.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.jar binary
